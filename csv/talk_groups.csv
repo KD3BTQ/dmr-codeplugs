@@ -1,0 +1,97 @@
+No.,Name,ID,Type
+1,BM Worldwide  1 ,91,Group Call
+2,Bridge 1  ,3100,Group Call
+3,California 2  ,3106,Group Call
+4,Crossroads 2  ,8710,Group Call
+5,DC Regional  1 ,315120,Group Call
+6,DelMarVa  1 ,8802,Group Call
+7,DelMarVa  2  ,8802,Group Call
+8,DelVal 1  ,8801,Group Call
+9,Delaware 1  ,3110,Group Call
+10,Delaware 2  ,3110,Group Call
+11,Delaware TAC 1  ,31100,Group Call
+12,First Coast FL 2,31121,Group Call
+13,Florida 2  ,3112,Group Call
+14,Georgia 2  ,3113,Group Call
+15,Idaho 2  ,3116,Group Call
+16,Illinois 2  ,3117,Group Call
+17,Indiana 2  ,3118,Group Call
+18,JOTA 2  ,907,Group Call
+19,Kentucky 2 ,3121,Group Call
+20,Local 9,9,Group Call
+21,MCT  TS1 off  ,4001,Group Call
+22,MCT  TS1 on  ,5001,Group Call
+23,MCT  TS2 off  ,4002,Group Call
+24,MCT  TS2 on  ,5002,Group Call
+25,MD TAC 1 ,31242,Group Call
+26,Maryland 1  ,3124,Group Call
+27,Maryland 2  ,3124,Group Call
+28,Michigan 2  ,3126,Group Call
+29,Mid-Atlantic Reg,3173,Group Call
+30,Midwest Regional,3169,Group Call
+31,Minnesota 2 ,3127,Group Call
+32,Missouri 2  ,3129,Group Call
+33,Montana 2  ,3130,Group Call
+34,Mountain Regiona,3177,Group Call
+35,NE Ohio Local 2 ,31391,Group Call
+36,NE PA Local 2  ,31424,Group Call
+37,NJ TAC 1 ,31343,Group Call
+38,New Jersey 1  ,3134,Group Call
+39,New Jersey 2  ,3134,Group Call
+40,New York 2  ,3136,Group Call
+41,North America 1 ,3,Group Call
+42,North Carolina 2,3137,Group Call
+43,Northeast Region,3172,Group Call
+44,Northern PA  Loc,3190,Group Call
+45,Ohio 1  ,3139,Group Call
+46,Ohio 2  ,3139,Group Call
+47,PA TAC 1  ,31421,Group Call
+48,PEMA 2  ,31420,Group Call
+49,Parrot 2  ,9998,Group Call
+50,Penn-Mar 2  ,8,Group Call
+51,Pennsylvania 1  ,3142,Group Call
+52,Pennsylvania 2  ,3142,Group Call
+53,Public Safety Ch,31623,Group Call
+54,Repeater Local 2,2,Group Call
+55,SCPA Local 2 ,31423,Group Call
+56,SW VA 2 ,31513,Group Call
+57,Shenandoah Valle,31514,Group Call
+58,South Carolina 2,3145,Group Call
+59,Southeast Region,3174,Group Call
+60,Southern MD  2  ,311618,Group Call
+61,Southern MD 1  ,311618,Group Call
+62,Southern Regiona,3175,Group Call
+63,Southwest Region,3176,Group Call
+64,TAC 310 2  ,310,Group Call
+65,TAC 311 2  ,311,Group Call
+66,TAC 312 2  ,312,Group Call
+67,TAC 313 2  ,313,Group Call
+68,TAC 314 2  ,314,Group Call
+69,TAC 315 2  ,315,Group Call
+70,TAC 316 2  ,316,Group Call
+71,TAC 317 2  ,317,Group Call
+72,TAC 318 2  ,318,Group Call
+73,TAC 319 2  ,319,Group Call
+74,Tennessee 2  ,3147,Group Call
+75,Texas 2  ,3148,Group Call
+76,Tidewater VA 2 ,31515,Group Call
+77,Tri-State 1  ,2,Group Call
+78,Tri-State 2  ,31360,Group Call
+79,UA English 1  ,113,Group Call
+80,UA English 2  ,123,Group Call
+81,Upstate NY 2  ,31361,Group Call
+82,Utah 2  ,3149,Group Call
+83,VA TAC 1  ,31510,Group Call
+84,Virginia 1  ,3151,Group Call
+85,Virginia 2  ,3151,Group Call
+86,Virginia C-Bridg,13151,Group Call
+87,Virginia C-Bridg,13151,Group Call
+88,W-B Local 2  ,31241,Group Call
+89,WPA Local 2  ,31422,Group Call
+90,WV TAC 1  ,31540,Group Call
+91,Wash DC 1  ,3111,Group Call
+92,West Virginia 2 ,3154,Group Call
+93,West-Central Loc,31126,Group Call
+94,Wisconsin 2  ,3155,Group Call
+95,Worldwide 1  ,1,Group Call
+96,Worldwide Englis,13,Group Call
