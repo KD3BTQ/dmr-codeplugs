@@ -1,2 +1,3 @@
 No.,Scan Name,CTC Scan Mode,Scan Tx Mode,Hang Time,Priority Channel 1,Priority Channel 2,Designed Channel,Priority Sweep Time,Talkback,Channel Members
-1,ScanList 1,Detection CTC,Current Channel,3.0,None,None,CARA,500,0,CARA|
+1,ScanList 1,Detection CTC,Current Channel,3.0,None,None,None,500,0,
+2,Group Comms Scan,Not Detection CTC,Current Channel,3.0,None,None,None,500,0,
