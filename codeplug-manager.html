@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codeplug CSV Manager</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --fg: #000000; --muted: #777777; --link: #0000ee;
+  --line: #808080; --head: #c0c0c0; --alt: #f4f4f4; --field: #ffffff;
+  --dis: #e0e0e0; --btn: #c0c0c0; --btnfg: #000000; --hi: #dfdfdf; --lo: #808080;
+  --sel: #ffffcc; --err: #cc0000; --warn: #996600; --badrow: #ffe8e8;
+  --zone: #000080; --zonefg: #ffffff;
+}
+html.dark {
+  color-scheme: dark;
+  --bg: #000000; --fg: #d0d0d0; --muted: #808080; --link: #66aaff;
+  --line: #555555; --head: #2a2a2a; --alt: #0d0d0d; --field: #141414;
+  --dis: #262626; --btn: #3a3a3a; --btnfg: #e0e0e0; --hi: #5a5a5a; --lo: #1a1a1a;
+  --sel: #2a2a10; --err: #ff6666; --warn: #ddbb55; --badrow: #2a0c0c;
+  --zone: #1c1c5c; --zonefg: #ffffff;
+}
+body { background: var(--bg); color: var(--fg); font-family: "Times New Roman", Times, serif; font-size: 16px; margin: 8px 12px; }
+h1 { font-size: 26px; margin: 4px 0 2px 0; }
+h2 { font-size: 20px; margin: 6px 0; }
+a { color: var(--link); }
+hr { border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--hi); margin: 8px 0; }
+table { border-collapse: collapse; }
+table.grid th, table.grid td { border: 1px solid var(--line); padding: 1px 3px; vertical-align: middle; }
+table.grid th { background: var(--head); text-align: left; white-space: nowrap; }
+table.grid tbody tr:nth-child(even) td { background: var(--alt); }
+table.grid tr.sel td { background: var(--sel) !important; }
+table.grid tr.bad td.num { color: var(--err); font-weight: bold; }
+table.grid td.num { text-align: right; font-family: "Courier New", Courier, monospace; font-size: 13px; }
+table.layout td { vertical-align: top; padding: 0 10px 0 0; }
+table.form td { padding: 1px 4px; vertical-align: middle; }
+table.form td.lbl { text-align: right; white-space: nowrap; }
+tr.detail > td { background: var(--bg) !important; padding: 6px 10px !important; }
+table.grid tr.zonehead td { background: var(--zone) !important; color: var(--zonefg); border-top: 3px double var(--fg); padding: 3px 4px; font-weight: bold; }
+table.grid tr.zonehead input { font-weight: bold; }
+input, select, button, textarea { font-size: 14px; border-radius: 0; }
+input[type=text], input[type=number], select, textarea {
+  background: var(--field); color: var(--fg);
+  border: 2px inset var(--hi); padding: 1px 2px;
+}
+.grid input[type=text], .grid select, select.mono, .mono { font-family: "Courier New", Courier, monospace; font-size: 13px; }
+input:disabled, select:disabled { background: var(--dis); color: var(--muted); border-style: solid; border-width: 1px; border-color: var(--line); }
+button {
+  font-family: Arial, Helvetica, sans-serif; font-size: 13px;
+  background: var(--btn); color: var(--btnfg);
+  border: 2px outset var(--hi); padding: 1px 7px; margin: 1px 0; cursor: pointer;
+}
+button:active, button.on { border-style: inset; }
+button.on { font-weight: bold; background: var(--bg); }
+button:disabled { color: var(--muted); cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px dotted var(--fg); outline-offset: 1px; }
+.tiny { font-size: 11px; padding: 0 4px; }
+.err { color: var(--err); }
+.warn { color: var(--warn); }
+.muted { color: var(--muted); }
+.toolbar { line-height: 1.9; }
+.toolbar b { margin-right: 4px; }
+.sep { display: inline-block; width: 14px; }
+.scroll { overflow-x: auto; }
+#status { font-style: italic; }
+#drop { display: none; position: fixed; inset: 0; background: rgba(128,128,128,0.35); border: 4px dashed var(--fg); z-index: 10; font-size: 28px; text-align: center; padding-top: 30vh; }
+body.dragging #drop { display: block; }
+ul.problems li { margin: 2px 0; }
+select[multiple] { min-width: 22em; }
+</style>
+</head>
+<body>
+
+<h1>Codeplug CSV Manager</h1>
+<div class="muted">Channels, zones, talk groups and scan lists for your radio's CSV import/export.</div>
+<hr>
+<div class="toolbar">
+  <b>File:</b>
+  <button data-act="new">New</button>
+  <button data-act="import">Import 4 CSVs&hellip;</button>
+  <button data-act="open">Open session&hellip;</button>
+  <button data-act="save">Save session</button>
+  <span class="sep"></span>
+  <b>Export:</b>
+  <button data-act="exp" data-kind="channels">Channels</button>
+  <button data-act="exp" data-kind="zones">Zones</button>
+  <button data-act="exp" data-kind="talkgroups">Talk groups</button>
+  <button data-act="exp" data-kind="scans">Scan lists</button>
+  <button data-act="expall">All four CSVs</button>
+  <span class="sep"></span>
+  <button data-act="theme" id="themeBtn">Dark mode</button>
+</div>
+<input type="file" id="fileCsv" accept=".csv,text/csv" multiple hidden>
+<input type="file" id="fileSession" accept=".cpsession,.json,.gz,application/octet-stream" hidden>
+<hr>
+<div id="tabs"></div>
+<hr>
+<div id="main"></div>
+<div id="datalists" hidden></div>
+<hr>
+<address id="status">Ready.</address>
+<div id="drop">Drop the four CSV files or a session file</div>
+
+<!-- ===================================================================== -->
+<!-- Core: data model, CSV, import/export, validation. No DOM access here. -->
+<!-- ===================================================================== -->
+<script id="core">
+"use strict";
+
+const APP_ID = "codeplug-csv-manager";
+const SESSION_VERSION = 1;
+const KINDS = ["channels", "zones", "talkgroups", "scans"];
+const KIND_LABEL = { channels: "Channels", zones: "Zones", talkgroups: "Talk groups", scans: "Scan lists" };
+const DEFAULT_FILES = { channels: "Channels.csv", zones: "Zones.csv", talkgroups: "Talkgroups.csv", scans: "Scan.csv" };
+
+const DEFAULT_HEADERS = {
+  channels: ["No.","Channel Name","Channel Type","RX Frequency[MHz]","TX Frequency[MHz]","Power","Band Width","Scan List","TX Admit","Emergency System","Squelch Level","APRS Report Type","Forbid TX","APRS Receive","Forbid Talkaround","Auto Scan","Lone Work","Emergency Indicator","Emergency ACK","Analog APRS PTT Mode","Digital APRS PTT Mode","TX Contact","RX Group List","Color Code","Time Slot","Encryption","Encryption ID","APRS Report Channel","Direct Dual Mode","Private Confirm","Short Data Confirm","DMR ID","CTC/DCS Decode","CTC/DCS Encode","Scramble","RX Squelch Mode","Signaling Type","PTT ID","VOX Function","PTT ID Display"],
+  zones: ["No.","Zone Name","Channel Members"],
+  talkgroups: ["No.","Name","ID","Type"],
+  scans: ["No.","Scan Name","CTC Scan Mode","Scan Tx Mode","Hang Time","Priority Channel 1","Priority Channel 2","Designed Channel","Priority Sweep Time","Talkback","Channel Members"]
+};
+
+// Column names used by the rules
+const F = {
+  no: "No.", name: "Channel Name", type: "Channel Type",
+  rx: "RX Frequency[MHz]", tx: "TX Frequency[MHz]", power: "Power",
+  bw: "Band Width", scan: "Scan List", contact: "TX Contact", rxgl: "RX Group List",
+  cc: "Color Code", slot: "Time Slot", dec: "CTC/DCS Decode", enc: "CTC/DCS Encode"
+};
+const ZF = { name: "Zone Name", members: "Channel Members" };
+const SF = { name: "Scan Name", members: "Channel Members", refs: ["Priority Channel 1", "Priority Channel 2", "Designed Channel"] };
+const TF = { name: "Name", id: "ID", type: "Type" };
+
+const NAME_MAX = 16;
+const CH_TYPES = ["Analog", "Digital"];
+const BANDWIDTHS = ["12.5KHz", "25KHz"];
+const SLOTS = ["Slot 1", "Slot 2"];
+const COLOR_CODES = Array.from({ length: 16 }, (_, i) => String(i));
+const TG_TYPES = ["Group Call", "Private Call", "All Call"];
+const CTCSS = ["67.0","69.3","71.9","74.4","77.0","79.7","82.5","85.4","88.5","91.5","94.8","97.4","100.0","103.5","107.2","110.9","114.8","118.8","123.0","127.3","131.8","136.5","141.3","146.2","151.4","156.7","159.8","162.2","165.5","167.9","171.3","173.8","177.3","179.9","183.5","186.2","189.9","192.8","196.6","199.5","203.5","206.5","210.7","218.1","225.7","229.1","233.6","241.8","250.3","254.1"];
+const BOOL_FIELDS = new Set(["Forbid TX","APRS Receive","Forbid Talkaround","Auto Scan","Lone Work","Emergency Indicator","Emergency ACK","Encryption","Direct Dual Mode","Private Confirm","Short Data Confirm","VOX Function","PTT ID Display","Talkback"]);
+
+const CH_DEFAULTS = {
+  "Channel Type": "Digital", "RX Frequency[MHz]": "446.00000", "TX Frequency[MHz]": "446.00000",
+  "Power": "High", "Band Width": "12.5KHz", "Scan List": "None", "TX Admit": "Always",
+  "Emergency System": "None", "Squelch Level": "1", "APRS Report Type": "Off",
+  "Forbid TX": "0", "APRS Receive": "0", "Forbid Talkaround": "0", "Auto Scan": "0", "Lone Work": "0",
+  "Emergency Indicator": "0", "Emergency ACK": "0", "Analog APRS PTT Mode": "0", "Digital APRS PTT Mode": "0",
+  "TX Contact": "None", "RX Group List": "None", "Color Code": "1", "Time Slot": "Slot 1",
+  "Encryption": "0", "Encryption ID": "None", "APRS Report Channel": "1", "Direct Dual Mode": "0",
+  "Private Confirm": "0", "Short Data Confirm": "0", "DMR ID": "DMR_ID",
+  "CTC/DCS Decode": "None", "CTC/DCS Encode": "None", "Scramble": "None",
+  "RX Squelch Mode": "Carrier/CTC", "Signaling Type": "None", "PTT ID": "OFF",
+  "VOX Function": "0", "PTT ID Display": "0"
+};
+const SCAN_DEFAULTS = {
+  "CTC Scan Mode": "Not Detection CTC", "Scan Tx Mode": "Current Channel", "Hang Time": "3.0",
+  "Priority Sweep Time": "500", "Talkback": "0"
+};
+
+// ---------- small helpers ----------
+let uidCounter = 0;
+function newUid() { return "u" + (++uidCounter).toString(36) + Math.random().toString(36).slice(2, 7); }
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function normWs(s) { return String(s).trim().replace(/\s+/g, " ").toLowerCase(); }
+function isNum(s) { return /^\s*-?\d+(\.\d+)?\s*$/.test(String(s)); }
+function fmtFreq(s) { return isNum(s) ? Number(s).toFixed(5) : String(s); }
+function byUid(arr) { const m = new Map(); for (const x of arr) m.set(x.uid, x); return m; }
+
+// ---------- CSV ----------
+function parseCSV(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  text = text.replace(/\r\n?/g, "\n");
+  const rows = []; let row = [], field = "", inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQ) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false; }
+      else field += c;
+      continue;
+    }
+    if (c === '"' && field === "") { inQ = true; continue; }
+    if (c === ",") { row.push(field); field = ""; continue; }
+    if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; continue; }
+    field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(r => !(r.length === 1 && r[0] === ""));
+}
+function csvField(v) {
+  v = v == null ? "" : String(v);
+  return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+function toCSV(headers, rows) {
+  return [headers, ...rows].map(r => r.map(csvField).join(",")).join("\r\n") + "\r\n";
+}
+function detectKind(headers) {
+  const s = new Set(headers);
+  if (s.has("Channel Name")) return "channels";
+  if (s.has("Zone Name")) return "zones";
+  if (s.has("Scan Name")) return "scans";
+  if (s.has("Name") && s.has("ID")) return "talkgroups";
+  return null;
+}
+
+// ---------- state ----------
+function blankState() {
+  return {
+    app: APP_ID, version: SESSION_VERSION,
+    headers: clone(DEFAULT_HEADERS),
+    meta: { files: { ...DEFAULT_FILES }, scanTrailingPipe: true, zoneTrailingPipe: false },
+    talkgroups: [],   // {uid, f:{col:value}}
+    channels: [],     // {uid, f:{col:value}, tg: talkgroup uid|null, sl: scan uid|null}
+    zones: [],        // {uid, f:{col:value}, members:[channel uid]}
+    scans: []         // {uid, f:{col:value}, members:[channel uid], refs:{col:{c:uid}|{t:text}}}
+  };
+}
+
+function firstTgName(S) { return S.talkgroups.length ? S.talkgroups[0].f[TF.name] : "None"; }
+
+// Rules 3 and 4
+function applyTypeRules(S, c) {
+  const f = c.f;
+  if (f[F.type] === "Digital") {
+    f[F.bw] = "12.5KHz"; f[F.dec] = "None"; f[F.enc] = "None";
+    if (!c.tg && S.talkgroups.length && !f[F.contact + "__raw"]) c.tg = S.talkgroups[0].uid;
+  } else if (f[F.type] === "Analog") {
+    f[F.cc] = "0"; f[F.rxgl] = "None"; f[F.slot] = "Slot 1";
+    c.tg = null; delete f[F.contact + "__raw"];
+  }
+}
+
+function newChannel(S, name) {
+  const f = {};
+  const last = S.channels[S.channels.length - 1];
+  for (const h of S.headers.channels) f[h] = (h in CH_DEFAULTS) ? CH_DEFAULTS[h] : (last ? last.f[h] || "" : "");
+  f[F.name] = name;
+  const c = { uid: newUid(), f, tg: S.talkgroups.length ? S.talkgroups[0].uid : null, sl: null };
+  applyTypeRules(S, c);
+  return c;
+}
+function newTalkgroup(S) {
+  const f = {}; for (const h of S.headers.talkgroups) f[h] = "";
+  f[TF.name] = "New group"; f[TF.id] = "1"; f[TF.type] = "Group Call";
+  return { uid: newUid(), f };
+}
+function newZone(S, name) {
+  const f = {}; for (const h of S.headers.zones) f[h] = "";
+  f[ZF.name] = name;
+  return { uid: newUid(), f, members: [] };
+}
+function newScan(S, name) {
+  const f = {}; for (const h of S.headers.scans) f[h] = SCAN_DEFAULTS[h] || "";
+  f[SF.name] = name;
+  const refs = {}; for (const r of SF.refs) refs[r] = { t: "None" };
+  return { uid: newUid(), f, members: [], refs };
+}
+function uniqueName(existing, base) {
+  const set = new Set(existing);
+  for (let i = 1; ; i++) { const n = (base + " " + i).slice(0, NAME_MAX); if (!set.has(n)) return n; }
+}
+
+// Resolve a list of channel names to channel uids. Channel names can repeat
+// (same name on different repeaters), so prefer a channel that no earlier
+// list has claimed yet, then any channel not already in this list.
+function resolveMembers(names, chList, claimed) {
+  const out = [], missing = [];
+  for (const name of names) {
+    let cands = chList.filter(c => c.f[F.name] === name);
+    if (!cands.length) cands = chList.filter(c => normWs(c.f[F.name]) === normWs(name));
+    if (!cands.length) { missing.push(name); continue; }
+    const pick = cands.find(c => !claimed.has(c.uid) && !out.includes(c.uid))
+              || cands.find(c => !out.includes(c.uid))
+              || cands[0];
+    claimed.add(pick.uid); out.push(pick.uid);
+  }
+  return { out, missing };
+}
+function splitMembers(s) { return String(s || "").split("|").filter(x => x !== ""); }
+
+// texts: {kind: {name, text}}
+function buildFromCSV(texts) {
+  const S = blankState();
+  const notes = [];
+  const T = {};
+  for (const k of KINDS) {
+    const rows = parseCSV(texts[k].text);
+    if (!rows.length) throw new Error(texts[k].name + " is empty.");
+    const headers = rows[0].map(h => h.trim());
+    S.headers[k] = headers;
+    S.meta.files[k] = texts[k].name;
+    T[k] = rows.slice(1).map(r => { const f = {}; headers.forEach((h, i) => f[h] = r[i] == null ? "" : r[i]); return f; });
+  }
+  if (T.scans.length) S.meta.scanTrailingPipe = T.scans.some(f => String(f[SF.members] || "").endsWith("|"));
+  if (T.zones.length) S.meta.zoneTrailingPipe = T.zones.some(f => String(f[ZF.members] || "").endsWith("|"));
+
+  // talk groups
+  S.talkgroups = T.talkgroups.map(f => ({ uid: newUid(), f }));
+  const findTg = name => S.talkgroups.find(t => t.f[TF.name] === name) || S.talkgroups.find(t => normWs(t.f[TF.name]) === normWs(name));
+
+  // scan lists (need uids before channels)
+  S.scans = T.scans.map(f => ({ uid: newUid(), f, members: [], refs: {} }));
+  const findScan = name => S.scans.find(s => s.f[SF.name] === name) || S.scans.find(s => normWs(s.f[SF.name]) === normWs(name));
+
+  // channels
+  let analogContactFixes = 0;
+  const ruleChanges = [];
+  S.channels = T.channels.map(f => {
+    const c = { uid: newUid(), f, tg: null, sl: null };
+    const nm = f[F.name];
+    if (!CH_TYPES.includes(f[F.type])) {
+      const m = CH_TYPES.find(t => t.toLowerCase() === String(f[F.type]).trim().toLowerCase());
+      notes.push(`Channel "${nm}": type "${f[F.type]}" is not Analog or Digital; set to ${m || "Digital"}.`);
+      f[F.type] = m || "Digital";
+    }
+    const rawContact = f[F.contact];
+    if (f[F.type] === "Digital") {
+      const tg = findTg(rawContact);
+      if (tg) c.tg = tg.uid;
+      else f[F.contact + "__raw"] = rawContact;  // kept so nothing is lost; flagged as a problem
+    }
+    const sname = f[F.scan];
+    if (sname && sname !== "None") {
+      const sl = findScan(sname);
+      if (sl) c.sl = sl.uid; else notes.push(`Channel "${nm}": scan list "${sname}" not found; set to None.`);
+    }
+    const before = { ...f };
+    applyTypeRules(S, c);
+    const changed = [F.bw, F.dec, F.enc, F.cc, F.rxgl, F.slot].filter(k => k in before && before[k] !== f[k]);
+    if (changed.length) ruleChanges.push(`Channel "${nm}" (${f[F.type]}): ` + changed.map(k => `${k} ${before[k]} → ${f[k]}`).join(", ") + ".");
+    if (f[F.type] === "Analog" && rawContact !== firstTgName(S)) analogContactFixes++;
+    return c;
+  });
+  notes.push(...ruleChanges);
+  if (analogContactFixes) notes.push(`${analogContactFixes} analog channel(s) will export TX Contact as the first talk group ("${firstTgName(S).trim()}"), per the analog rule.`);
+
+  // zones
+  const zClaim = new Set();
+  S.zones = T.zones.map(f => {
+    const { out, missing } = resolveMembers(splitMembers(f[ZF.members]), S.channels, zClaim);
+    missing.forEach(n => notes.push(`Zone "${f[ZF.name]}": channel "${n}" not found; removed.`));
+    return { uid: newUid(), f, members: out };
+  });
+
+  // scan members + channel refs
+  const sClaim = new Set();
+  for (const s of S.scans) {
+    const { out, missing } = resolveMembers(splitMembers(s.f[SF.members]), S.channels, sClaim);
+    missing.forEach(n => notes.push(`Scan list "${s.f[SF.name]}": channel "${n}" not found; removed.`));
+    s.members = out;
+    for (const r of SF.refs) {
+      if (!(r in s.f)) continue;
+      const v = s.f[r];
+      const inList = S.channels.find(c => s.members.includes(c.uid) && c.f[F.name] === v);
+      const any = inList || S.channels.find(c => c.f[F.name] === v);
+      s.refs[r] = any ? { c: any.uid } : { t: v };
+    }
+  }
+  return { S, notes };
+}
+
+// ---------- export ----------
+function channelOut(S, c, tgMap, scanMap) {
+  const f = { ...c.f };
+  delete f[F.contact + "__raw"];
+  if (f[F.type] === "Analog") {
+    f[F.contact] = firstTgName(S);
+    f[F.cc] = "0"; f[F.rxgl] = "None"; f[F.slot] = "Slot 1";
+  } else {
+    const tg = c.tg && tgMap.get(c.tg);
+    f[F.contact] = tg ? tg.f[TF.name] : (c.f[F.contact + "__raw"] || "None");
+    f[F.bw] = "12.5KHz"; f[F.dec] = "None"; f[F.enc] = "None";
+  }
+  const sl = c.sl && scanMap.get(c.sl);
+  f[F.scan] = sl ? sl.f[SF.name] : "None";
+  f[F.rx] = fmtFreq(f[F.rx]); f[F.tx] = fmtFreq(f[F.tx]);
+  return f;
+}
+function refOut(ref, chMap) {
+  if (!ref) return "None";
+  if (ref.c) { const c = chMap.get(ref.c); return c ? c.f[F.name] : "None"; }
+  return ref.t;
+}
+function exportCSV(S, kind) {
+  const H = S.headers[kind];
+  const tgMap = byUid(S.talkgroups), scanMap = byUid(S.scans), chMap = byUid(S.channels);
+  const names = uids => uids.map(u => chMap.get(u)).filter(Boolean).map(c => c.f[F.name]);
+  let objs;
+  if (kind === "talkgroups") objs = S.talkgroups.map(t => ({ ...t.f }));
+  else if (kind === "channels") objs = S.channels.map(c => channelOut(S, c, tgMap, scanMap));
+  else if (kind === "zones") objs = S.zones.map(z => {
+    const m = names(z.members);
+    return { ...z.f, [ZF.members]: m.join("|") + (S.meta.zoneTrailingPipe && m.length ? "|" : "") };
+  });
+  else objs = S.scans.map(s => {
+    const m = names(s.members);
+    const o = { ...s.f, [SF.members]: m.join("|") + (S.meta.scanTrailingPipe && m.length ? "|" : "") };
+    for (const r of SF.refs) if (r in o || s.refs[r]) o[r] = refOut(s.refs[r], chMap);
+    return o;
+  });
+  const rows = objs.map((o, i) => H.map(h => h === "No." ? String(i + 1) : (o[h] == null ? "" : o[h])));
+  return toCSV(H, rows);
+}
+
+// ---------- validation ----------
+function validate(S) {
+  const P = [];
+  const add = (sev, msg, tab, uid) => P.push({ sev, msg, tab, uid });
+  const tgMap = byUid(S.talkgroups);
+
+  if (!S.talkgroups.length && S.channels.length)
+    add("error", "There are no talk groups. Digital channels need a TX Contact, and analog channels use the first talk group.", "talkgroups");
+
+  const nameCount = new Map();
+  S.channels.forEach((c, i) => {
+    const n = c.f[F.name];
+    if (!nameCount.has(n)) nameCount.set(n, []);
+    nameCount.get(n).push(i + 1);
+  });
+  S.channels.forEach((c, i) => {
+    const n = c.f[F.name], lbl = `Channel #${i + 1} "${n}"`;
+    if (!String(n).trim()) add("error", `Channel #${i + 1} has no name.`, "channels", c.uid);
+    if (n.length > NAME_MAX) add("error", `${lbl}: name is ${n.length} characters (max ${NAME_MAX}).`, "channels", c.uid);
+    if (n.includes("|")) add("error", `${lbl}: name contains "|", which separates zone and scan list members.`, "channels", c.uid);
+    if (n.includes(",")) add("warning", `${lbl}: name contains a comma; it will be quoted in the CSV.`, "channels", c.uid);
+    if (!CH_TYPES.includes(c.f[F.type])) add("error", `${lbl}: type must be Analog or Digital.`, "channels", c.uid);
+    if (!isNum(c.f[F.rx])) add("error", `${lbl}: RX frequency "${c.f[F.rx]}" is not a number.`, "channels", c.uid);
+    if (!isNum(c.f[F.tx])) add("error", `${lbl}: TX frequency "${c.f[F.tx]}" is not a number.`, "channels", c.uid);
+    if (c.f[F.type] === "Digital" && !(c.tg && tgMap.has(c.tg))) {
+      const raw = c.f[F.contact + "__raw"];
+      add("error", `${lbl}: TX Contact ${raw ? '"' + raw.trim() + '" is not in the talk group list' : "is not set"}.`, "channels", c.uid);
+    }
+    if (c.f[F.type] === "Analog") for (const k of [F.dec, F.enc]) {
+      const v = String(c.f[k] || "").trim();
+      if (v && v !== "None" && !isNum(v) && !/^D\d{3}[NI]$/i.test(v)) add("warning", `${lbl}: ${k} "${v}" doesn't look like a CTCSS tone or DCS code.`, "channels", c.uid);
+    }
+  });
+  for (const [n, list] of nameCount) if (list.length > 1)
+    add("warning", `"${n}" is the name of ${list.length} channels (#${list.join(", #")}). Zones and scan lists refer to channels by name, so your radio software may not tell them apart.`, "channels", S.channels[list[0] - 1].uid);
+
+  const tgNames = new Map();
+  S.talkgroups.forEach((t, i) => {
+    const n = t.f[TF.name], lbl = `Talk group #${i + 1} "${String(n).trim()}"`;
+    if (!String(n).trim()) add("error", `Talk group #${i + 1} has no name.`, "talkgroups", t.uid);
+    if (n.length > NAME_MAX) add("warning", `${lbl}: name is ${n.length} characters; most radios allow ${NAME_MAX}.`, "talkgroups", t.uid);
+    if (!/^\d+$/.test(String(t.f[TF.id]).trim())) add("error", `${lbl}: ID "${t.f[TF.id]}" must be a whole number.`, "talkgroups", t.uid);
+    if (tgNames.has(n)) add("warning", `${lbl}: same name as talk group #${tgNames.get(n)}; channels will always pick the first one.`, "talkgroups", t.uid);
+    else tgNames.set(n, i + 1);
+  });
+
+  const checkGroups = (arr, nameCol, tab, label) => {
+    const seen = new Map();
+    arr.forEach((g, i) => {
+      const n = g.f[nameCol], lbl = `${label} #${i + 1} "${n}"`;
+      if (!String(n).trim()) add("error", `${label} #${i + 1} has no name.`, tab, g.uid);
+      if (seen.has(n)) add("warning", `${lbl}: same name as ${label.toLowerCase()} #${seen.get(n)}.`, tab, g.uid);
+      else seen.set(n, i + 1);
+      if (!g.members.length) add("warning", `${lbl} has no channels.`, tab, g.uid);
+    });
+  };
+  checkGroups(S.zones, ZF.name, "zones", "Zone");
+  checkGroups(S.scans, SF.name, "scans", "Scan list");
+  return P;
+}
+
+// ---------- session file (gzip-compressed JSON) ----------
+async function packSession(S) {
+  const json = JSON.stringify(S);
+  if (typeof CompressionStream === "undefined") return new Blob([json], { type: "application/json" });
+  const stream = new Blob([json]).stream().pipeThrough(new CompressionStream("gzip"));
+  return new Blob([await new Response(stream).arrayBuffer()], { type: "application/octet-stream" });
+}
+async function unpackSession(buf) {
+  const b = new Uint8Array(buf);
+  let text;
+  if (b[0] === 0x1f && b[1] === 0x8b) {
+    if (typeof DecompressionStream === "undefined") throw new Error("This browser can't decompress session files.");
+    const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
+    text = await new Response(stream).text();
+  } else text = new TextDecoder().decode(buf);
+  const S = JSON.parse(text);
+  if (!S || S.app !== APP_ID) throw new Error("This is not a Codeplug CSV Manager session file.");
+  if (S.version > SESSION_VERSION) throw new Error("This session was saved by a newer version of the tool.");
+  for (const k of KINDS) if (!Array.isArray(S[k])) S[k] = [];
+  return S;
+}
+</script>
+
+<!-- ===================================================================== -->
+<!-- UI                                                                     -->
+<!-- ===================================================================== -->
+<script id="ui">
+"use strict";
+
+let S = blankState();
+let importNotes = [];
+let dirty = false;
+const ui = { tab: "channels", chView: "zones", selCh: null, selZone: "", openKey: null, collapsed: new Set(), chFilter: "", sel: { zones: null, scans: null }, avFilter: { zones: "", scans: "" }, selTg: null };
+
+const $ = sel => document.querySelector(sel);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function status(msg) { $("#status").textContent = msg; }
+function markDirty() { dirty = true; }
+window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+// ---------- theme ----------
+function setTheme(dark) {
+  document.documentElement.classList.toggle("dark", dark);
+  $("#themeBtn").textContent = dark ? "Light mode" : "Dark mode";
+  try { localStorage.setItem("cpsm-theme", dark ? "dark" : "light"); } catch (e) {}
+}
+(function () {
+  let pref = null;
+  try { pref = localStorage.getItem("cpsm-theme"); } catch (e) {}
+  setTheme(pref ? pref === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
+})();
+
+// ---------- generic html helpers ----------
+function optionsHTML(opts, val) {
+  let list = opts.slice();
+  if (val != null && !list.some(o => (Array.isArray(o) ? o[0] : o) === val)) list.unshift([val, val + " (?)"]);
+  return list.map(o => {
+    const [v, l] = Array.isArray(o) ? o : [o, o];
+    return `<option value="${esc(v)}"${v === val ? " selected" : ""}>${esc(l)}</option>`;
+  }).join("");
+}
+function selectHTML(k, opts, val, dis, cls) {
+  return `<select data-k="${esc(k)}"${dis ? " disabled" : ""}${cls ? ` class="${cls}"` : ""}>${optionsHTML(opts, val)}</select>`;
+}
+function textHTML(k, val, attrs) {
+  return `<input type="text" data-k="${esc(k)}" value="${esc(val)}" ${attrs || ""}>`;
+}
+function chLabel(c) {
+  return `${c.f[F.name]}  (${fmtFreq(c.f[F.rx])} ${c.f[F.type] === "Digital" ? "D" : "A"})`;
+}
+
+// Datalists: suggestions drawn from values already in the data
+function listId(prefix, col) { return prefix + "-" + col.replace(/[^A-Za-z0-9]/g, "_"); }
+function buildDatalists() {
+  const out = [];
+  const make = (prefix, arr, headers, extra) => {
+    for (const h of headers) {
+      const vals = new Set(extra && extra[h] ? extra[h] : []);
+      for (const x of arr) if (x.f[h] != null && x.f[h] !== "") vals.add(x.f[h]);
+      out.push(`<datalist id="${listId(prefix, h)}">${[...vals].slice(0, 200).map(v => `<option value="${esc(v)}">`).join("")}</datalist>`);
+    }
+  };
+  make("ch", S.channels, S.headers.channels, { [F.dec]: ["None", ...CTCSS], [F.enc]: ["None", ...CTCSS], [F.rxgl]: ["None"] });
+  make("sc", S.scans, S.headers.scans, SCAN_DEFAULTS && Object.fromEntries(Object.entries(SCAN_DEFAULTS).map(([k, v]) => [k, [v]])));
+  $("#datalists").innerHTML = out.join("");
+}
+
+// ---------- tabs ----------
+function renderTabs(problems) {
+  problems = problems || validate(S);
+  const errs = problems.filter(p => p.sev === "error").length, warns = problems.length - errs;
+  const t = (id, label) => `<button data-tab="${id}" class="${ui.tab === id ? "on" : ""}">${label}</button> `;
+  let probLabel = "Problems";
+  if (problems.length) probLabel += ` (<span class="${errs ? "err" : "warn"}">${errs} errors, ${warns} warnings</span>)`;
+  $("#tabs").innerHTML =
+    t("channels", `Channels (${S.channels.length})`) +
+    t("zones", `Zones (${S.zones.length})`) +
+    t("talkgroups", `Talk groups (${S.talkgroups.length})`) +
+    t("scans", `Scan lists (${S.scans.length})`) +
+    t("problems", probLabel);
+}
+$("#tabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-tab]");
+  if (b) { ui.tab = b.dataset.tab; render(); }
+});
+
+function render() {
+  buildDatalists();
+  const problems = validate(S);
+  renderTabs(problems);
+  ({ channels: renderChannels, zones: () => renderGroups("zones"), talkgroups: renderTalkgroups, scans: () => renderGroups("scans"), problems: () => renderProblems(problems) })[ui.tab]();
+}
+function refreshBadges() {
+  const problems = validate(S);
+  renderTabs(problems);
+  if (ui.tab === "channels") {
+    const bad = new Set(problems.filter(p => p.sev === "error" && p.tab === "channels").map(p => p.uid));
+    document.querySelectorAll("#chBody tr[data-uid]").forEach(tr => tr.classList.toggle("bad", bad.has(tr.dataset.uid)));
+  }
+}
+
+// =====================================================================
+// Channels
+// =====================================================================
+const CH_COLS = 16;
+function isGrouped() { return ui.chView === "zones"; }
+function instKey(uid, z) { return uid + "|" + (z || ""); }
+function zonesOfMap() {
+  const m = new Map();
+  for (const z of S.zones) for (const u of z.members) { if (!m.has(u)) m.set(u, []); m.get(u).push(z); }
+  return m;
+}
+function tgOptionsHTML() {
+  return S.talkgroups.map(t => `<option value="${t.uid}">${esc(t.f[TF.name])}</option>`).join("");
+}
+function scanOptionsHTML() {
+  return `<option value="">None</option>` + S.scans.map(s => `<option value="${s.uid}">${esc(s.f[SF.name])}</option>`).join("");
+}
+function withSelected(html, v) { return v ? html.replace(`value="${v}"`, `value="${v}" selected`) : html; }
+
+function tgCell(c, ctx) {
+  if (c.f[F.type] !== "Digital")
+    return `<select data-k="@tg" disabled><option>${esc(firstTgName(S))}</option></select>`;
+  let pre = "";
+  if (!c.tg || !S.talkgroups.some(t => t.uid === c.tg)) {
+    const raw = c.f[F.contact + "__raw"];
+    pre = `<option value="" selected>${raw ? "Missing: " + esc(raw.trim()) : "Choose…"}</option>`;
+  }
+  return `<select data-k="@tg">${pre}${withSelected(ctx.tgOpts, c.tg)}</select>`;
+}
+function zoneCell(c, z, ctx) {
+  const zs = ctx.zonesOf.get(c.uid) || [];
+  if (!ctx.grouped)
+    return `<td class="muted" style="white-space:nowrap">${zs.length ? esc(zs.map(x => x.f[ZF.name]).join(", ")) : "(none)"}</td>`;
+  const others = zs.filter(x => x.uid !== z);
+  const opts = `<option value="">(no zone)</option>` + S.zones.map(x => `<option value="${x.uid}"${x.uid === z ? " selected" : ""}>${esc(x.f[ZF.name])}</option>`).join("");
+  return `<td style="white-space:nowrap"><select data-k="@zone" title="Move this channel to another zone">${opts}</select>${others.length ? ` <span class="muted" title="Also in: ${esc(others.map(x => x.f[ZF.name]).join(", "))}">+${others.length}</span>` : ""}</td>`;
+}
+
+function chRowHTML(c, i, ctx, z) {
+  z = z || "";
+  const key = instKey(c.uid, z);
+  const f = c.f, dig = f[F.type] === "Digital", ana = f[F.type] === "Analog";
+  const isSel = c.uid === ui.selCh && (!ctx.grouped || z === ui.selZone);
+  const cls = [isSel ? "sel" : "", ctx.bad.has(c.uid) ? "bad" : ""].join(" ").trim();
+  const powers = [...new Set(["High", "Low", ...ctx.powers])];
+  const moveTip = ctx.grouped ? (z ? " within this zone" : " among channels with no zone") : "";
+  let h = `<tr data-uid="${c.uid}" data-zone="${z}" class="${cls}">
+<td class="num" title="Position in ${esc(S.meta.files.channels)}">${i + 1}</td>
+<td>${textHTML(F.name, f[F.name], `maxlength="${NAME_MAX}" size="17" spellcheck="false"`)}</td>
+<td>${selectHTML(F.type, CH_TYPES, f[F.type])}</td>
+<td>${textHTML(F.rx, f[F.rx], 'size="10" inputmode="decimal"')}</td>
+<td>${textHTML(F.tx, f[F.tx], 'size="10" inputmode="decimal"')}</td>
+<td>${selectHTML(F.power, powers, f[F.power])}</td>
+<td>${selectHTML(F.bw, BANDWIDTHS, f[F.bw], dig)}</td>
+<td>${textHTML(F.dec, f[F.dec], `size="6" list="${listId("ch", F.dec)}"` + (dig ? " disabled" : ""))}</td>
+<td>${textHTML(F.enc, f[F.enc], `size="6" list="${listId("ch", F.enc)}"` + (dig ? " disabled" : ""))}</td>
+<td>${selectHTML(F.cc, COLOR_CODES, f[F.cc], ana)}</td>
+<td>${selectHTML(F.slot, SLOTS, f[F.slot], ana)}</td>
+<td>${tgCell(c, ctx)}</td>
+<td>${textHTML(F.rxgl, f[F.rxgl], `size="8" list="${listId("ch", F.rxgl)}"` + (ana ? " disabled" : ""))}</td>
+<td><select data-k="@sl">${withSelected(ctx.scanOpts, c.sl)}</select></td>
+${zoneCell(c, z, ctx)}
+<td style="white-space:nowrap">
+<button class="tiny" data-ch="more">${ui.openKey === key ? "Less" : "More"}</button>
+<button class="tiny" data-ch="up" title="Move up${moveTip}">Up</button>
+<button class="tiny" data-ch="down" title="Move down${moveTip}">Dn</button>
+<button class="tiny" data-ch="dup" title="Duplicate">Copy</button>
+<button class="tiny" data-ch="del" title="Delete channel">Del</button>
+</td></tr>`;
+  if (ui.openKey === key) h += chDetailHTML(c, z);
+  return h;
+}
+
+const CH_TABLE_COLS = new Set([F.no, F.name, F.type, F.rx, F.tx, F.power, F.bw, F.dec, F.enc, F.cc, F.slot, F.contact, F.rxgl, F.scan]);
+function chDetailHTML(c, z) {
+  const f = c.f, dig = f[F.type] === "Digital";
+  const cols = S.headers.channels.filter(h => !CH_TABLE_COLS.has(h));
+  const cells = cols.map(h => {
+    const v = f[h] == null ? "" : f[h];
+    let w;
+    if (BOOL_FIELDS.has(h) && (v === "0" || v === "1"))
+      w = `<input type="checkbox" data-k="${esc(h)}"${v === "1" ? " checked" : ""}>`;
+    else w = textHTML(h, v, `size="14" list="${listId("ch", h)}" spellcheck="false"`);
+    return `<td class="lbl">${esc(h)}</td><td>${w}</td>`;
+  });
+  let rows = "";
+  for (let i = 0; i < cells.length; i += 3) rows += "<tr>" + cells.slice(i, i + 3).join("") + "</tr>";
+  return `<tr class="detail" data-detail="${c.uid}" data-zone="${z || ""}"><td></td><td colspan="${CH_COLS - 1}">
+<b>Other settings for ${esc(f[F.name])}</b> <span class="muted">(${dig ? "Digital" : "Analog"})</span>
+<table class="form">${rows}</table></td></tr>`;
+}
+
+function chCtx() {
+  const problems = validate(S);
+  return {
+    grouped: isGrouped(),
+    tgOpts: tgOptionsHTML(), scanOpts: scanOptionsHTML(),
+    powers: [...new Set(S.channels.map(c => c.f[F.power]).filter(Boolean))],
+    bad: new Set(problems.filter(p => p.sev === "error" && p.tab === "channels").map(p => p.uid)),
+    zonesOf: zonesOfMap(),
+    chMap: byUid(S.channels),
+    idx: new Map(S.channels.map((c, i) => [c.uid, i]))
+  };
+}
+function chMatches(c) {
+  const q = ui.chFilter.trim().toLowerCase();
+  if (!q) return true;
+  return [c.f[F.name], c.f[F.rx], c.f[F.tx], c.f[F.type]].some(v => String(v).toLowerCase().includes(q));
+}
+
+function zoneHeadHTML(zid, name, count) {
+  const collapsed = ui.collapsed.has(zid || "_none");
+  const label = zid
+    ? `Zone: <input type="text" data-zname value="${esc(name)}" size="18" spellcheck="false">`
+    : `<b>Not in any zone</b>`;
+  return `<tr class="zonehead" data-zonehead="${zid}"><td colspan="${CH_COLS}">
+<button class="tiny" data-zh="toggle" title="${collapsed ? "Show" : "Hide"} these channels">${collapsed ? "+" : "&minus;"}</button>
+${label} &nbsp;${count} channel${count === 1 ? "" : "s"} &nbsp;
+<button class="tiny" data-zh="add">${zid ? "Add channel to this zone" : "Add channel with no zone"}</button>
+${zid ? `<button class="tiny" data-zh="edit">Open in Zones tab</button>` : ""}
+</td></tr>`;
+}
+
+function renderChannels() {
+  const ctx = chCtx(), grouped = ctx.grouped;
+  const filtering = ui.chFilter.trim() !== "";
+  let body = "";
+  if (!grouped) {
+    body = S.channels.map((c, i) => chMatches(c) ? chRowHTML(c, i, ctx, "") : "").join("");
+  } else {
+    for (const z of S.zones) {
+      const mem = z.members.map(u => ctx.chMap.get(u)).filter(Boolean);
+      const shown = mem.filter(chMatches);
+      if (filtering && !shown.length) continue;
+      body += zoneHeadHTML(z.uid, z.f[ZF.name], mem.length);
+      if (ui.collapsed.has(z.uid)) continue;
+      body += shown.length
+        ? shown.map(c => chRowHTML(c, ctx.idx.get(c.uid), ctx, z.uid)).join("")
+        : `<tr><td></td><td colspan="${CH_COLS - 1}" class="muted">No channels in this zone yet.</td></tr>`;
+    }
+    const un = S.channels.filter(c => !ctx.zonesOf.has(c.uid));
+    const shownU = un.filter(chMatches);
+    if (shownU.length || !filtering) {
+      body += zoneHeadHTML("", "", un.length);
+      if (!ui.collapsed.has("_none")) body += shownU.map(c => chRowHTML(c, ctx.idx.get(c.uid), ctx, "")).join("");
+    }
+  }
+  const showTable = S.channels.length || (grouped && S.zones.length);
+  $("#main").innerHTML = `
+<p>
+View: <button data-chtool="viewZones" class="${grouped ? "on" : ""}">By zone</button><button data-chtool="viewFlat" class="${grouped ? "" : "on"}">Flat list</button>
+&nbsp; <button data-chtool="add">Add channel</button>
+<button data-chtool="addAnalog">Add analog channel</button>
+&nbsp; Find: <input type="text" id="chFilter" size="18" value="${esc(ui.chFilter)}" placeholder="name or frequency">
+${grouped ? `&nbsp; <button data-chtool="sortByZone" title="Reorder ${esc(S.meta.files.channels)} so channel numbers follow this zone layout">Renumber in zone order</button>
+<button data-chtool="expandAll">Show all</button> <button data-chtool="collapseAll">Hide all</button>` : ""}
+</p>
+<p class="muted">Digital channels lock Band Width, Decode and Encode. Analog channels lock Color Code, Time Slot, TX Contact (always the first talk group) and RX Group List. Names are limited to ${NAME_MAX} characters.${grouped ? ` No. is the channel's position in the CSV file. A channel in more than one zone is listed under each one, and editing either copy changes both.` : ""}</p>
+${showTable ? `<div class="scroll"><table class="grid" id="chTable">
+<thead><tr><th>No.</th><th>Name</th><th>Type</th><th>RX MHz</th><th>TX MHz</th><th>Power</th><th>Width</th><th>CTC/DCS Dec</th><th>CTC/DCS Enc</th><th>CC</th><th>Slot</th><th>TX Contact</th><th>RX Group List</th><th>Scan List</th><th>${grouped ? "Zone" : "Zones"}</th><th></th></tr></thead>
+<tbody id="chBody">${body}</tbody></table></div>` : `<p>No channels yet. ${S.talkgroups.length ? "" : "Add talk groups first so digital channels have a TX Contact, or "}use <b>Add channel</b> above, or import your CSV files.</p>`}`;
+}
+
+// Re-render every on-screen copy of a channel (it may appear under several zones)
+function rerenderChRows(uid, focus) {
+  const i = S.channels.findIndex(c => c.uid === uid);
+  if (i < 0) return;
+  const ctx = chCtx(), c = S.channels[i];
+  document.querySelectorAll(`#chBody tr[data-uid="${uid}"]`).forEach(tr => {
+    const z = tr.dataset.zone || "";
+    const nx = tr.nextElementSibling;
+    if (nx && nx.dataset.detail === uid) nx.remove();
+    tr.insertAdjacentHTML("afterend", chRowHTML(c, i, ctx, z));
+    tr.remove();
+  });
+  if (focus) {
+    const attr = focus.inDetail ? "data-detail" : "data-uid";
+    const el = document.querySelector(`#chBody tr[${attr}="${uid}"][data-zone="${focus.zone}"] [data-k="${CSS.escape(focus.key)}"]`);
+    if (el) el.focus();
+  }
+}
+// Copy a just-edited value into the other on-screen copies of the channel
+function syncInstances(c, k, src) {
+  document.querySelectorAll(`#chBody tr[data-uid="${c.uid}"], #chBody tr[data-detail="${c.uid}"]`).forEach(tr => {
+    tr.querySelectorAll(`[data-k="${CSS.escape(k)}"]`).forEach(el => {
+      if (el === src) return;
+      if (el.type === "checkbox") el.checked = c.f[k] === "1";
+      else if (k === "@sl") el.value = c.sl || "";
+      else el.value = c.f[k];
+    });
+    if (k === F.name && tr.dataset.detail) { const b = tr.querySelector("b"); if (b) b.textContent = "Other settings for " + c.f[F.name]; }
+  });
+}
+
+function getChan(uid) { return S.channels.find(c => c.uid === uid); }
+function ownerUid(el) {
+  const tr = el.closest("tr[data-uid], tr[data-detail]");
+  return tr ? (tr.dataset.uid || tr.dataset.detail) : null;
+}
+function ownerZone(el) {
+  const tr = el.closest("tr[data-uid], tr[data-detail]");
+  return tr ? (tr.dataset.zone || "") : "";
+}
+function focusRow(uid, z, sel) {
+  const tr = document.querySelector(`#chBody tr[data-uid="${uid}"][data-zone="${z || ""}"]`);
+  if (!tr) return;
+  tr.scrollIntoView({ block: "nearest" });
+  const el = tr.querySelector(sel); if (el) { el.focus(); if (el.select) el.select(); }
+}
+
+$("#main").addEventListener("change", e => {
+  if (ui.tab !== "channels") return;
+  const el = e.target;
+  if (el.hasAttribute("data-zname")) {
+    const zid = el.closest("tr[data-zonehead]").dataset.zonehead;
+    const z = S.zones.find(x => x.uid === zid);
+    if (z) {
+      z.f[ZF.name] = el.value; markDirty();
+      document.querySelectorAll(`#chBody select[data-k="@zone"] option[value="${zid}"]`).forEach(o => o.textContent = el.value);
+      refreshBadges();
+    }
+    return;
+  }
+  const k = el.dataset.k;
+  if (!k) return;
+  const uid = ownerUid(el), z = ownerZone(el), c = getChan(uid);
+  if (!c) return;
+  const inDetail = !!el.closest("tr[data-detail]");
+  markDirty();
+  if (k === "@zone") return moveChannelZone(c, z, el.value);
+  if (k === "@tg") { c.tg = el.value || null; if (c.tg) delete c.f[F.contact + "__raw"]; rerenderChRows(uid, { zone: z, key: k }); refreshBadges(); return; }
+  if (k === "@sl") { c.sl = el.value || null; syncInstances(c, k, el); refreshBadges(); return; }
+  if (el.type === "checkbox") { c.f[k] = el.checked ? "1" : "0"; syncInstances(c, k, el); return; }
+  let v = el.value;
+  if (k === F.name) v = v.slice(0, NAME_MAX);
+  if (k === F.rx || k === F.tx) { v = v.trim(); if (isNum(v)) v = fmtFreq(v); el.value = v; }
+  c.f[k] = v;
+  if (k === F.type) { applyTypeRules(S, c); rerenderChRows(uid, { zone: z, key: k, inDetail }); }
+  else syncInstances(c, k, el);
+  refreshBadges();
+});
+$("#main").addEventListener("input", e => {
+  if (e.target.id === "chFilter") {
+    ui.chFilter = e.target.value;
+    const pos = e.target.selectionStart;
+    renderChannels();
+    const f = $("#chFilter"); f.focus(); f.setSelectionRange(pos, pos);
+  }
+});
+$("#main").addEventListener("focusin", e => {
+  if (ui.tab !== "channels") return;
+  const tr = e.target.closest("#chBody tr[data-uid]");
+  if (!tr) return;
+  const z = tr.dataset.zone || "";
+  if (ui.selCh === tr.dataset.uid && ui.selZone === z) return;
+  document.querySelectorAll("#chBody tr.sel").forEach(r => r.classList.remove("sel"));
+  tr.classList.add("sel"); ui.selCh = tr.dataset.uid; ui.selZone = z;
+});
+$("#main").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.chtool) return chTool(b.dataset.chtool);
+  if (b.dataset.zh) return zoneHeadAction(b.dataset.zh, b.closest("tr[data-zonehead]").dataset.zonehead);
+  if (b.dataset.ch) return chAction(b.dataset.ch, ownerUid(b), ownerZone(b));
+  if (b.dataset.tg) return tgAction(b.dataset.tg, b.closest("tr[data-uid]") && b.closest("tr[data-uid]").dataset.uid);
+  if (b.dataset.g) return groupAction(b.dataset.g);
+  if (b.dataset.go) return goTo(b.dataset.go, b.dataset.uid);
+});
+
+function moveChannelZone(c, from, to) {
+  if (from === to) return;
+  const src = S.zones.find(x => x.uid === from), dst = S.zones.find(x => x.uid === to);
+  const already = dst && dst.members.includes(c.uid);
+  if (src) src.members = src.members.filter(u => u !== c.uid);
+  if (dst && !already) dst.members.push(c.uid);
+  if (ui.openKey === instKey(c.uid, from)) ui.openKey = instKey(c.uid, to);
+  ui.selCh = c.uid; ui.selZone = to || (zonesOfMap().has(c.uid) ? null : "");
+  if (to) ui.collapsed.delete(to); else ui.collapsed.delete("_none");
+  render();
+  focusRow(c.uid, ui.selZone, 'select[data-k="@zone"]');
+  const n = c.f[F.name];
+  status(dst ? (already ? `${n} was already in ${dst.f[ZF.name]}; removed it from ${src ? src.f[ZF.name] : "the list"}.` : `Moved ${n} ${src ? "from " + src.f[ZF.name] + " " : ""}to ${dst.f[ZF.name]}.`)
+             : `Removed ${n} from ${src ? src.f[ZF.name] : "its zone"}.`);
+}
+
+function addChannel(analog, zid, afterUid) {
+  const c = newChannel(S, uniqueName(S.channels.map(x => x.f[F.name]), "Channel"));
+  if (analog) { c.f[F.type] = "Analog"; applyTypeRules(S, c); c.f[F.bw] = "25KHz"; }
+  const z = zid ? S.zones.find(x => x.uid === zid) : null;
+  let at = -1;
+  if (afterUid) at = S.channels.findIndex(x => x.uid === afterUid);
+  else if (z && z.members.length) at = Math.max(...z.members.map(u => S.channels.findIndex(x => x.uid === u)));
+  S.channels.splice(at >= 0 ? at + 1 : S.channels.length, 0, c);
+  if (z) {
+    const j = afterUid ? z.members.indexOf(afterUid) : -1;
+    z.members.splice(j >= 0 ? j + 1 : z.members.length, 0, c.uid);
+    ui.collapsed.delete(z.uid);
+  } else ui.collapsed.delete("_none");
+  ui.selCh = c.uid; ui.selZone = z ? z.uid : ""; ui.chFilter = "";
+  markDirty(); render();
+  focusRow(c.uid, ui.selZone, `[data-k="${F.name}"]`);
+  status(`Added ${c.f[F.name]}${z ? " to " + z.f[ZF.name] : ""}.`);
+}
+
+function chTool(act) {
+  if (act === "viewZones" || act === "viewFlat") {
+    ui.chView = act === "viewZones" ? "zones" : "flat";
+    if (ui.chView === "flat") ui.selZone = "";
+    renderChannels(); return;
+  }
+  if (act === "expandAll") { ui.collapsed.clear(); renderChannels(); return; }
+  if (act === "collapseAll") { ui.collapsed = new Set([...S.zones.map(z => z.uid), "_none"]); renderChannels(); return; }
+  if (act === "sortByZone") {
+    if (!confirm(`Reorder ${S.meta.files.channels} so channels are numbered zone by zone, in the order shown here? Channels with no zone go last.`)) return;
+    const seen = new Set(), order = [], chMap = byUid(S.channels);
+    for (const z of S.zones) for (const u of z.members) if (!seen.has(u) && chMap.has(u)) { seen.add(u); order.push(chMap.get(u)); }
+    for (const c of S.channels) if (!seen.has(c.uid)) order.push(c);
+    S.channels = order; markDirty(); render();
+    status("Channels renumbered in zone order.");
+    return;
+  }
+  // add / addAnalog: goes after the selected row, into the same zone when viewing by zone
+  const zid = isGrouped() && ui.selCh ? ui.selZone : "";
+  addChannel(act === "addAnalog", zid || "", ui.selCh || null);
+}
+
+function zoneHeadAction(act, zid) {
+  if (act === "toggle") {
+    const key = zid || "_none";
+    ui.collapsed.has(key) ? ui.collapsed.delete(key) : ui.collapsed.add(key);
+    renderChannels();
+    const b = document.querySelector(`#chBody tr[data-zonehead="${zid}"] button[data-zh="toggle"]`); if (b) b.focus();
+  } else if (act === "add") addChannel(false, zid, null);
+  else if (act === "edit") { ui.sel.zones = zid; ui.tab = "zones"; render(); }
+}
+
+function chAction(act, uid, z) {
+  z = z || "";
+  const i = S.channels.findIndex(c => c.uid === uid);
+  if (i < 0) return;
+  const c = S.channels[i];
+  ui.selCh = uid; ui.selZone = z;
+  const zone = z ? S.zones.find(x => x.uid === z) : null;
+  if (act === "more") { const key = instKey(uid, z); ui.openKey = ui.openKey === key ? null : key; renderChannels(); return; }
+  if (act === "up" || act === "down") {
+    const d = act === "up" ? -1 : 1;
+    if (isGrouped() && zone) {
+      const m = zone.members, j = m.indexOf(uid), k2 = j + d;
+      if (j < 0 || k2 < 0 || k2 >= m.length) return;
+      [m[j], m[k2]] = [m[k2], m[j]];
+    } else {
+      let q = i + d;
+      if (isGrouped()) {   // move among channels that have no zone
+        const zo = zonesOfMap();
+        while (q >= 0 && q < S.channels.length && zo.has(S.channels[q].uid)) q += d;
+      }
+      if (q < 0 || q >= S.channels.length) return;
+      [S.channels[i], S.channels[q]] = [S.channels[q], S.channels[i]];
+    }
+  } else if (act === "dup") {
+    const d = clone(c); d.uid = newUid();
+    d.f[F.name] = uniqueName(S.channels.map(x => x.f[F.name]), c.f[F.name].slice(0, NAME_MAX - 3));
+    S.channels.splice(i + 1, 0, d);
+    if (isGrouped() && zone) zone.members.splice(zone.members.indexOf(uid) + 1, 0, d.uid);
+    ui.selCh = d.uid;
+    status(`Copied ${c.f[F.name]} to ${d.f[F.name]}.`);
+  } else if (act === "del") {
+    const zs = S.zones.filter(x => x.members.includes(uid)).map(x => x.f[ZF.name]);
+    const ss = S.scans.filter(s => s.members.includes(uid)).map(s => s.f[SF.name]);
+    let msg = `Delete channel "${c.f[F.name]}"?`;
+    if (zs.length || ss.length) msg += `\n\nIt will also be removed from:` + (zs.length ? `\nZones: ${zs.join(", ")}` : "") + (ss.length ? `\nScan lists: ${ss.join(", ")}` : "");
+    if (!confirm(msg)) return;
+    removeChannel(uid);
+    status(`Deleted ${c.f[F.name]}.`);
+  } else return;
+  markDirty(); render();
+  focusRow(ui.selCh, ui.selZone, `button[data-ch="${act}"]`);
+}
+function removeChannel(uid) {
+  S.channels = S.channels.filter(c => c.uid !== uid);
+  for (const z of S.zones) z.members = z.members.filter(u => u !== uid);
+  for (const s of S.scans) {
+    s.members = s.members.filter(u => u !== uid);
+    for (const r of SF.refs) if (s.refs[r] && s.refs[r].c === uid) s.refs[r] = { t: "None" };
+  }
+  if (ui.openKey && ui.openKey.startsWith(uid + "|")) ui.openKey = null;
+  if (ui.selCh === uid) ui.selCh = null;
+}
+
+// =====================================================================
+// Talk groups
+// =====================================================================
+function tgUsage() {
+  const m = new Map();
+  for (const c of S.channels) if (c.f[F.type] === "Digital" && c.tg) m.set(c.tg, (m.get(c.tg) || 0) + 1);
+  return m;
+}
+function renderTalkgroups() {
+  const use = tgUsage();
+  const analog = S.channels.filter(c => c.f[F.type] === "Analog").length;
+  const types = [...new Set([...TG_TYPES, ...S.talkgroups.map(t => t.f[TF.type]).filter(Boolean)])];
+  const extra = S.headers.talkgroups.filter(h => ![TF.name, TF.id, TF.type, "No."].includes(h));
+  const rows = S.talkgroups.map((t, i) => `<tr data-uid="${t.uid}" class="${t.uid === ui.selTg ? "sel" : ""}">
+<td class="num">${i + 1}</td>
+<td>${textHTML(TF.name, t.f[TF.name], 'size="20" spellcheck="false"')}</td>
+<td>${textHTML(TF.id, t.f[TF.id], 'size="9" inputmode="numeric"')}</td>
+<td>${selectHTML(TF.type, types, t.f[TF.type])}</td>
+${extra.map(h => `<td>${textHTML(h, t.f[h], 'size="10"')}</td>`).join("")}
+<td class="num">${(use.get(t.uid) || 0) + (i === 0 ? analog : 0) || ""}</td>
+<td style="white-space:nowrap"><button class="tiny" data-tg="up">Up</button> <button class="tiny" data-tg="down">Dn</button> <button class="tiny" data-tg="del">Del</button></td>
+</tr>`).join("");
+  $("#main").innerHTML = `
+<p><button data-tg="add">Add talk group</button></p>
+<p class="muted">The first talk group is the TX Contact for every analog channel${S.talkgroups.length ? ` (currently <b>${esc(firstTgName(S).trim())}</b>)` : ""}. A talk group used by a digital channel can't be deleted until those channels use a different one.</p>
+${S.talkgroups.length ? `<div class="scroll"><table class="grid"><thead><tr><th>No.</th><th>Name</th><th>ID</th><th>Type</th>${extra.map(h => `<th>${esc(h)}</th>`).join("")}<th>Used by</th><th></th></tr></thead>
+<tbody id="tgBody">${rows}</tbody></table></div>` : "<p>No talk groups yet. Add one above, or import your CSV files.</p>"}`;
+}
+$("#main").addEventListener("change", e => {
+  if (ui.tab !== "talkgroups") return;
+  const el = e.target, k = el.dataset.k, tr = el.closest("tr[data-uid]");
+  if (!k || !tr) return;
+  const t = S.talkgroups.find(x => x.uid === tr.dataset.uid);
+  let v = el.value;
+  if (k === TF.id) { v = v.trim(); el.value = v; }
+  t.f[k] = v; markDirty(); refreshBadges();
+});
+$("#main").addEventListener("focusin", e => {
+  if (ui.tab !== "talkgroups") return;
+  const tr = e.target.closest("#tgBody tr[data-uid]");
+  if (tr) { document.querySelectorAll("#tgBody tr.sel").forEach(r => r.classList.remove("sel")); tr.classList.add("sel"); ui.selTg = tr.dataset.uid; }
+});
+function tgAction(act, uid) {
+  if (act === "add") {
+    const t = newTalkgroup(S);
+    const at = ui.selTg ? S.talkgroups.findIndex(x => x.uid === ui.selTg) : -1;
+    S.talkgroups.splice(at >= 0 ? at + 1 : S.talkgroups.length, 0, t);
+    ui.selTg = t.uid; markDirty(); render();
+    const el = document.querySelector(`#tgBody tr[data-uid="${t.uid}"] input`); if (el) { el.focus(); el.select(); }
+    return;
+  }
+  const i = S.talkgroups.findIndex(t => t.uid === uid);
+  if (i < 0) return;
+  ui.selTg = uid;
+  const T = S.talkgroups;
+  if (act === "up" && i > 0) {
+    if (i === 1 && !confirmFirstChange(T[1])) return;
+    [T[i - 1], T[i]] = [T[i], T[i - 1]];
+  } else if (act === "down" && i < T.length - 1) {
+    if (i === 0 && !confirmFirstChange(T[1])) return;
+    [T[i + 1], T[i]] = [T[i], T[i + 1]];
+  } else if (act === "del") {
+    const users = S.channels.filter(c => c.f[F.type] === "Digital" && c.tg === uid);
+    if (users.length) {
+      alert(`"${T[i].f[TF.name].trim()}" is the TX Contact for ${users.length} digital channel(s):\n\n${users.slice(0, 20).map(c => c.f[F.name]).join("\n")}${users.length > 20 ? "\n…" : ""}\n\nChange their TX Contact first.`);
+      return;
+    }
+    if (i === 0 && T.length > 1 && !confirmFirstChange(T[1])) return;
+    if (!confirm(`Delete talk group "${T[i].f[TF.name].trim()}"?`)) return;
+    T.splice(i, 1); ui.selTg = null;
+  } else return;
+  markDirty(); render();
+  const btn = document.querySelector(`#tgBody tr[data-uid="${uid}"] button[data-tg="${act}"]`); if (btn) btn.focus();
+}
+function confirmFirstChange(next) {
+  const n = S.channels.filter(c => c.f[F.type] === "Analog").length;
+  return !n || confirm(`This makes "${next.f[TF.name].trim()}" the first talk group, so ${n} analog channel(s) will use it as their TX Contact. Continue?`);
+}
+
+// =====================================================================
+// Zones and scan lists (shared editor)
+// =====================================================================
+function groupCfg(kind) {
+  return kind === "zones"
+    ? { arr: S.zones, nameCol: ZF.name, noun: "zone", Noun: "Zone", base: "Zone", make: n => newZone(S, n) }
+    : { arr: S.scans, nameCol: SF.name, noun: "scan list", Noun: "Scan list", base: "ScanList", make: n => newScan(S, n) };
+}
+function curGroup(kind) {
+  const cfg = groupCfg(kind);
+  let g = cfg.arr.find(x => x.uid === ui.sel[kind]);
+  if (!g && cfg.arr.length) { g = cfg.arr[0]; ui.sel[kind] = g.uid; }
+  return g;
+}
+function availHTML(kind, g) {
+  const q = ui.avFilter[kind].trim().toLowerCase();
+  const inG = new Set(g ? g.members : []);
+  const zo = kind === "zones" ? zonesOfMap() : new Map();
+  return S.channels.filter(c => !inG.has(c.uid) && (!q || chLabel(c).toLowerCase().includes(q)))
+    .map(c => {
+      const other = kind === "zones" ? (zo.get(c.uid) || []).map(z => z.f[ZF.name]) : [];
+      return `<option value="${c.uid}">${esc(chLabel(c))}${other.length ? " – in " + esc(other.join(", ")) : ""}</option>`;
+    }).join("");
+}
+function scanSettingsHTML(s) {
+  const skip = new Set(["No.", SF.name, SF.members]);
+  const chOpts = cur => {
+    let o = "";
+    const lit = new Set(["None"]);
+    if (cur && cur.t) lit.add(cur.t);
+    for (const t of lit) o += `<option value="t:${esc(t)}"${cur && cur.t === t ? " selected" : ""}>${esc(t)}</option>`;
+    const mem = new Set(s.members);
+    const sorted = [...S.channels.filter(c => mem.has(c.uid)), ...S.channels.filter(c => !mem.has(c.uid))];
+    for (const c of sorted) o += `<option value="c:${c.uid}"${cur && cur.c === c.uid ? " selected" : ""}>${esc(chLabel(c))}${mem.has(c.uid) ? "" : " – not in list"}</option>`;
+    return o;
+  };
+  const cells = S.headers.scans.filter(h => !skip.has(h)).map(h => {
+    let w;
+    if (SF.refs.includes(h)) w = `<select class="mono" data-k="@ref" data-col="${esc(h)}">${chOpts(s.refs[h])}</select>`;
+    else if (BOOL_FIELDS.has(h) && (s.f[h] === "0" || s.f[h] === "1")) w = `<input type="checkbox" data-k="${esc(h)}"${s.f[h] === "1" ? " checked" : ""}>`;
+    else w = textHTML(h, s.f[h], `size="18" list="${listId("sc", h)}"`);
+    return `<tr><td class="lbl">${esc(h)}</td><td>${w}</td></tr>`;
+  });
+  return `<table class="form">${cells.join("")}</table>`;
+}
+function renderGroups(kind) {
+  const cfg = groupCfg(kind), g = curGroup(kind);
+  const list = cfg.arr.map(x => `<option value="${x.uid}"${g && x.uid === g.uid ? " selected" : ""}>${esc(x.f[cfg.nameCol])} (${x.members.length})</option>`).join("");
+  const chMap = byUid(S.channels);
+  const members = g ? g.members.map(u => chMap.get(u)).filter(Boolean).map(c => `<option value="${c.uid}">${esc(chLabel(c))}</option>`).join("") : "";
+  $("#main").innerHTML = `
+<table class="layout"><tr>
+<td>
+<b>${kind === "zones" ? "Zones" : "Scan lists"}</b><br>
+<select id="gList" size="20" style="min-width:14em">${list}</select><br>
+<button data-g="add">Add</button> <button data-g="del"${g ? "" : " disabled"}>Delete</button>
+<button data-g="gup"${g ? "" : " disabled"}>Up</button> <button data-g="gdown"${g ? "" : " disabled"}>Dn</button>
+</td>
+<td>
+${g ? `
+<p>${cfg.Noun} name: ${textHTML("@name", g.f[cfg.nameCol], 'id="gName" size="22" spellcheck="false"')}</p>
+${kind === "scans" ? scanSettingsHTML(g) : ""}
+<div class="scroll"><table class="layout"><tr>
+<td><b>Channels in this ${cfg.noun}</b> (${g.members.length})<br>
+<select id="gMembers" class="mono" multiple size="18">${members}</select><br>
+<button data-g="mup">Move up</button> <button data-g="mdown">Move down</button> <button data-g="remove">Remove</button>
+</td>
+<td style="vertical-align:middle;text-align:center">
+<button data-g="addsel">&lt;&lt; Add</button><br><br>
+<button data-g="remove">Remove &gt;&gt;</button>
+</td>
+<td><b>Available channels</b><br>
+<select id="gAvail" class="mono" multiple size="18">${availHTML(kind, g)}</select><br>
+Find: <input type="text" id="gFilter" size="16" value="${esc(ui.avFilter[kind])}">
+</td></tr></table></div>
+<p class="muted">Double-click a channel to move it across. Channels show as name (RX MHz, A/D) because several can share a name.</p>`
+: `<p>No ${cfg.noun}s yet. Use <b>Add</b> to make one.</p>`}
+</td></tr></table>`;
+}
+function groupKind() { return ui.tab === "zones" || ui.tab === "scans" ? ui.tab : null; }
+function selectedValues(id) { const el = $(id); return el ? [...el.selectedOptions].map(o => o.value) : []; }
+function reselect(id, vals) { const el = $(id); if (!el) return; const s = new Set(vals); [...el.options].forEach(o => o.selected = s.has(o.value)); }
+
+function groupAction(act) {
+  const kind = groupKind(); if (!kind) return;
+  const cfg = groupCfg(kind), g = curGroup(kind);
+  const arr = cfg.arr;
+  if (act === "add") {
+    const n = cfg.make(uniqueName(arr.map(x => x.f[cfg.nameCol]), cfg.base));
+    const at = g ? arr.indexOf(g) + 1 : arr.length;
+    arr.splice(at, 0, n); ui.sel[kind] = n.uid; markDirty(); render();
+    const el = $("#gName"); if (el) { el.focus(); el.select(); }
+    return;
+  }
+  if (!g) return;
+  const gi = arr.indexOf(g);
+  if (act === "del") {
+    let msg = `Delete ${cfg.noun} "${g.f[cfg.nameCol]}"?`;
+    const users = kind === "scans" ? S.channels.filter(c => c.sl === g.uid) : [];
+    if (users.length) msg += `\n\n${users.length} channel(s) use it as their Scan List; they will be set to None.`;
+    if (!confirm(msg)) return;
+    users.forEach(c => c.sl = null);
+    arr.splice(gi, 1); ui.sel[kind] = arr[Math.min(gi, arr.length - 1)] ? arr[Math.min(gi, arr.length - 1)].uid : null;
+  } else if (act === "gup" && gi > 0) { [arr[gi - 1], arr[gi]] = [arr[gi], arr[gi - 1]]; }
+  else if (act === "gdown" && gi < arr.length - 1) { [arr[gi + 1], arr[gi]] = [arr[gi], arr[gi + 1]]; }
+  else if (act === "addsel") {
+    const add = selectedValues("#gAvail"); if (!add.length) return;
+    const msel = selectedValues("#gMembers");
+    const at = msel.length ? Math.max(...msel.map(u => g.members.indexOf(u))) + 1 : g.members.length;
+    g.members.splice(at, 0, ...add);
+    markDirty(); render(); reselect("#gMembers", add); return;
+  } else if (act === "remove") {
+    const rem = new Set(selectedValues("#gMembers")); if (!rem.size) return;
+    g.members = g.members.filter(u => !rem.has(u));
+    markDirty(); render(); reselect("#gAvail", [...rem]); return;
+  } else if (act === "mup" || act === "mdown") {
+    const sel = new Set(selectedValues("#gMembers")); if (!sel.size) return;
+    const m = g.members;
+    if (act === "mup") { for (let i = 1; i < m.length; i++) if (sel.has(m[i]) && !sel.has(m[i - 1])) [m[i - 1], m[i]] = [m[i], m[i - 1]]; }
+    else { for (let i = m.length - 2; i >= 0; i--) if (sel.has(m[i]) && !sel.has(m[i + 1])) [m[i + 1], m[i]] = [m[i], m[i + 1]]; }
+    markDirty(); render(); reselect("#gMembers", [...sel]); $("#gMembers").focus(); return;
+  } else return;
+  markDirty(); render();
+}
+$("#main").addEventListener("change", e => {
+  const kind = groupKind(); if (!kind) return;
+  const el = e.target, cfg = groupCfg(kind), g = curGroup(kind);
+  if (el.id === "gList") { ui.sel[kind] = el.value; render(); $("#gList").focus(); return; }
+  if (!g) return;
+  if (el.id === "gName") { g.f[cfg.nameCol] = el.value; markDirty(); render(); return; }
+  if (el.dataset.k === "@ref") {
+    const v = el.value; g.refs[el.dataset.col] = v.startsWith("c:") ? { c: v.slice(2) } : { t: v.slice(2) };
+    markDirty(); return;
+  }
+  if (el.dataset.k) { g.f[el.dataset.k] = el.type === "checkbox" ? (el.checked ? "1" : "0") : el.value; markDirty(); refreshBadges(); }
+});
+$("#main").addEventListener("dblclick", e => {
+  const kind = groupKind(); if (!kind) return;
+  const o = e.target.closest("option"); if (!o) return;
+  const sel = o.parentElement.id;
+  if (sel === "gAvail") { reselect("#gAvail", [o.value]); reselect("#gMembers", []); groupAction("addsel"); }
+  else if (sel === "gMembers") { reselect("#gMembers", [o.value]); groupAction("remove"); }
+});
+$("#main").addEventListener("input", e => {
+  const kind = groupKind(); if (!kind || e.target.id !== "gFilter") return;
+  ui.avFilter[kind] = e.target.value;
+  $("#gAvail").innerHTML = availHTML(kind, curGroup(kind));
+});
+
+// =====================================================================
+// Problems
+// =====================================================================
+function renderProblems(problems) {
+  const item = p => `<li><span class="${p.sev === "error" ? "err" : "warn"}">${p.sev === "error" ? "Error" : "Warning"}:</span> ${esc(p.msg)}${p.uid ? ` <button class="tiny" data-go="${p.tab}" data-uid="${p.uid}">Show</button>` : ` <button class="tiny" data-go="${p.tab}">Show</button>`}</li>`;
+  const sorted = problems.slice().sort((a, b) => (a.sev === b.sev ? 0 : a.sev === "error" ? -1 : 1));
+  $("#main").innerHTML = `
+<h2>Problems</h2>
+${sorted.length ? `<ul class="problems">${sorted.map(item).join("")}</ul>` : "<p>No problems found.</p>"}
+<h2>Notes from the last import</h2>
+${importNotes.length ? `<ul class="problems">${importNotes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : "<p class=\"muted\">Nothing to report.</p>"}`;
+}
+function goTo(tab, uid) {
+  ui.tab = tab;
+  if (tab === "channels" && uid) {
+    ui.selCh = uid; ui.chFilter = ""; ui.collapsed.clear();
+    const zs = zonesOfMap().get(uid);
+    ui.selZone = isGrouped() && zs ? zs[0].uid : "";
+  }
+  if ((tab === "zones" || tab === "scans") && uid) ui.sel[tab] = uid;
+  if (tab === "talkgroups" && uid) ui.selTg = uid;
+  render();
+  if (uid) {
+    const tr = document.querySelector(`tr[data-uid="${uid}"]`);
+    if (tr) { tr.scrollIntoView({ block: "center" }); const f = tr.querySelector("input,select"); if (f) f.focus(); }
+  }
+}
+
+// =====================================================================
+// File actions
+// =====================================================================
+function download(name, blob) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function readFile(file, asText) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result); r.onerror = () => rej(r.error);
+    asText ? r.readAsText(file) : r.readAsArrayBuffer(file);
+  });
+}
+function confirmDiscard() { return !dirty || confirm("You have unsaved changes. Discard them?"); }
+function errorCount() { return validate(S).filter(p => p.sev === "error").length; }
+
+function loadState(newS, notes, msg) {
+  S = newS; importNotes = notes || [];
+  ui.selCh = ui.openKey = ui.selTg = null; ui.selZone = ""; ui.collapsed = new Set(); ui.sel = { zones: null, scans: null }; ui.chFilter = "";
+  dirty = false;
+  ui.tab = importNotes.length ? "problems" : "channels";
+  render(); status(msg);
+}
+
+async function importFiles(files) {
+  files = [...files];
+  if (!files.length) return;
+  const nonCsv = files.filter(f => !/\.csv$/i.test(f.name));
+  if (files.length === 1 && nonCsv.length === 1) return openSession(files[0]);
+  const texts = {}, unknown = [];
+  for (const f of files) {
+    const text = await readFile(f, true);
+    const rows = parseCSV(text);
+    const k = rows.length ? detectKind(rows[0].map(h => h.trim())) : null;
+    if (k) texts[k] = { name: f.name, text }; else unknown.push(f.name);
+  }
+  const missing = KINDS.filter(k => !texts[k]);
+  if (missing.length) {
+    alert(`All four CSV files are needed to start.\n\nMissing: ${missing.map(k => KIND_LABEL[k]).join(", ")}` + (unknown.length ? `\nNot recognised: ${unknown.join(", ")}` : "") + `\n\nSelect all four files at once (Ctrl/Cmd-click).`);
+    return;
+  }
+  if (!confirmDiscard()) return;
+  try {
+    const { S: ns, notes } = buildFromCSV(texts);
+    loadState(ns, notes, `Imported ${ns.channels.length} channels, ${ns.zones.length} zones, ${ns.talkgroups.length} talk groups and ${ns.scans.length} scan lists.` + (notes.length ? ` ${notes.length} import note(s) are listed under Problems.` : ""));
+  } catch (err) { alert("Import failed: " + err.message); }
+}
+async function openSession(file) {
+  if (!confirmDiscard()) return;
+  try {
+    const ns = await unpackSession(await readFile(file, false));
+    loadState(ns, [], `Opened session ${file.name}.`);
+  } catch (err) { alert("Could not open session: " + err.message); }
+}
+async function saveSession() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  const name = `codeplug-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.cpsession`;
+  download(name, await packSession(S));
+  dirty = false; status(`Saved session as ${name}.`);
+}
+function exportKind(kind) {
+  download(S.meta.files[kind] || DEFAULT_FILES[kind], new Blob([exportCSV(S, kind)], { type: "text/csv" }));
+}
+function checkBeforeExport() {
+  const n = errorCount();
+  return !n || confirm(`There are ${n} error(s) listed under Problems. The radio software may reject these files.\n\nExport anyway?`);
+}
+
+document.querySelector(".toolbar").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  const act = b.dataset.act;
+  if (act === "new") {
+    if (!confirmDiscard()) return;
+    loadState(blankState(), [], "Started a new, empty codeplug.");
+  } else if (act === "import") $("#fileCsv").click();
+  else if (act === "open") $("#fileSession").click();
+  else if (act === "save") saveSession();
+  else if (act === "exp") { if (checkBeforeExport()) { exportKind(b.dataset.kind); status(`Exported ${S.meta.files[b.dataset.kind]}.`); } }
+  else if (act === "expall") {
+    if (!checkBeforeExport()) return;
+    KINDS.forEach((k, i) => setTimeout(() => exportKind(k), i * 400));
+    status("Exported all four CSV files. If only one downloaded, allow multiple downloads for this page in your browser.");
+  } else if (act === "theme") setTheme(!document.documentElement.classList.contains("dark"));
+});
+$("#fileCsv").addEventListener("change", e => { importFiles(e.target.files); e.target.value = ""; });
+$("#fileSession").addEventListener("change", e => { if (e.target.files[0]) openSession(e.target.files[0]); e.target.value = ""; });
+
+// drag and drop
+let dragDepth = 0;
+window.addEventListener("dragenter", e => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) { dragDepth++; document.body.classList.add("dragging"); } });
+window.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove("dragging"); } });
+window.addEventListener("dragover", e => e.preventDefault());
+window.addEventListener("drop", e => {
+  e.preventDefault(); dragDepth = 0; document.body.classList.remove("dragging");
+  if (e.dataTransfer.files.length) importFiles(e.dataTransfer.files);
+});
+
+render();
+</script>
+</body>
+</html>
