@@ -1,3 +1,5 @@
 No.,Scan Name,CTC Scan Mode,Scan Tx Mode,Hang Time,Priority Channel 1,Priority Channel 2,Designed Channel,Priority Sweep Time,Talkback,Channel Members
-1,ScanList 1,Detection CTC,Current Channel,3.0,None,None,None,500,0,
-2,Group Comms Scan,Not Detection CTC,Current Channel,3.0,None,None,None,500,0,
+1,Group Comms Scan,Not Detection CTC,Current Channel,3.0,None,None,None,500,0,SHOUT_1|LOCAL_1|LOCAL_2|LOCAL_3|LOCAL_4_ANA|SHOUT_2_ANA
+2,Airband,Detection CTC,Current Channel,3.0,None,None,None,500,0,BWI Tower|BWI Approach|Balt. City Heli|Air VHF Guard
+3,Marine,Not Detection CTC,Current Channel,3.0,None,None,None,500,0,Marine 16|Marine 13|Marine 22A
+4,VHF Repeaters,Not Detection CTC,Current Channel,3.0,None,None,None,500,0,K3PZN sksvl|KC3UJ clmbia|N3EZD elctcty

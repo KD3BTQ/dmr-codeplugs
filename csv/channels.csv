@@ -1,31 +1,19 @@
 No.,Channel Name,Channel Type,RX Frequency[MHz],TX Frequency[MHz],Power,Band Width,Scan List,TX Admit,Emergency System,Squelch Level,APRS Report Type,Forbid TX,APRS Receive,Forbid Talkaround,Auto Scan,Lone Work,Emergency Indicator,Emergency ACK,Analog APRS PTT Mode,Digital APRS PTT Mode,TX Contact,RX Group List,Color Code,Time Slot,Encryption,Encryption ID,APRS Report Channel,Direct Dual Mode,Private Confirm,Short Data Confirm,DMR ID,CTC/DCS Decode,CTC/DCS Encode,Scramble,RX Squelch Mode,Signaling Type,PTT ID,VOX Function,PTT ID Display
-1,BWI Tower,Analog,119.40000,119.40000,Low,12.5KHz,None,Allow TX,None,1,Off,1,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-2,BWI Approach,Analog,125.52500,125.52500,Low,12.5KHz,None,Allow TX,None,1,Off,1,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-3,Balt. City Heli,Analog,123.02500,125.52500,Low,12.5KHz,None,Allow TX,None,1,Off,1,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-4,Air VHF Guard,Analog,121.50000,121.50000,Low,12.5KHz,None,Allow TX,None,1,Off,1,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-5,SHD AWOS,Analog,124.92400,124.92400,Low,12.5KHz,None,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-6,SHD CTAF,Analog,123.00000,123.00000,Low,12.5KHz,None,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-7,8W2 AWOS,Analog,118.17500,118.17500,Low,12.5KHz,None,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-8,8W2 CTAF,Analog,112.80000,112.80000,Low,12.5KHz,None,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-9,Marine 16,Analog,156.80000,156.80000,Low,12.5KHz,None,Allow TX,None,1,Off,1,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-10,Marine 13,Analog,156.65000,156.65000,Low,12.5KHz,None,Allow TX,None,1,Off,1,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-11,Marine 22A,Analog,157.10000,157.10000,Low,12.5KHz,None,Allow TX,None,1,Off,1,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-12,ALPHA,Digital,425.50000,425.50000,Low,12.5KHz,Group Comms Scan,Always,None,1,Off,0,0,0,0,0,0,0,0,0,Simplex,None,15,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-13,BRAVO,Digital,144.50000,144.50000,Low,12.5KHz,Group Comms Scan,Always,None,1,Off,0,0,0,0,0,0,0,0,0,Simplex,None,15,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-14,CHARLIE,Analog,147.50000,147.50000,Low,12.5KHz,Group Comms Scan,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-15,DELTA,Analog,435.50000,435.50000,Low,12.5KHz,Group Comms Scan,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-16,ECHO_1,Digital,445.50000,445.50000,Low,12.5KHz,Group Comms Scan,Always,None,1,Off,0,0,0,0,0,0,0,0,0,Simplex,None,1,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-17,NOAA Primary,Analog,162.40000,162.40000,Low,12.5KHz,None,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-18,NOAA Backup,Analog,162.45000,162.45000,Low,12.5KHz,None,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-19,K4KLH,Analog,174.22500,147.82500,High,25KHz,None,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,131.8,None,Carrier/CTC,None,OFF,0,0
-20,K4MRA VHF,Analog,145.13000,144.53000,High,25KHz,None,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,131.8,None,Carrier/CTC,None,OFF,0,0
-21,K4MRA UHF,Analog,444.60000,449.60000,High,25KHz,None,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,131.8,None,Carrier/CTC,None,OFF,0,0
-22,N4YSA VHF,Analog,146.62500,146.02500,High,25KHz,None,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,131.8,None,Carrier/CTC,None,OFF,0,0
-23,N4YSA UHF,Analog,443.35000,448.35000,High,25KHz,None,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,203.5,None,Carrier/CTC,None,OFF,0,0
-24,WD4ITN,Analog,147.18000,147.78000,High,25KHz,None,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,100.0,None,Carrier/CTC,None,OFF,0,0
-25,Local,Digital,444.66250,449.66250,High,12.5KHz,None,Always,None,1,Off,0,0,0,0,0,0,0,0,0,Local 9,None,1,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-26,DelMarVa1,Digital,444.66250,449.66250,High,12.5KHz,None,Always,None,1,Off,0,0,0,0,0,0,0,0,0,DelMarVa  1 ,None,1,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-27,TAC 310,Digital,444.66250,449.66250,High,12.5KHz,None,Always,None,1,Off,0,0,0,0,0,0,0,0,0,TAC 310 2  ,None,1,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-28,DM WW,Digital,444.66250,449.66250,High,12.5KHz,None,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,1,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-29,N4QD-10,Analog,145.77000,145.77000,High,12.5KHz,None,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
-30,K8APD-10,Analog,145.69000,145.69000,High,12.5KHz,None,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
+1,SHOUT_1,Digital,147.50000,147.50000,High,12.5KHz,Group Comms Scan,Always,None,1,Off,0,0,0,0,0,0,0,0,0,Simplex,None,15,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
+2,LOCAL_1,Digital,425.25000,425.25000,Low,12.5KHz,Group Comms Scan,Always,None,1,Off,0,0,0,0,0,0,0,0,0,Simplex,None,15,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
+3,LOCAL_2,Digital,427.25000,427.25000,Low,12.5KHz,Group Comms Scan,Always,None,1,Off,0,0,0,0,0,0,0,0,0,Simplex,None,15,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
+4,LOCAL_3,Digital,429.25000,429.25000,Low,12.5KHz,Group Comms Scan,Always,None,1,Off,0,0,0,0,0,0,0,0,0,Simplex,None,15,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
+5,LOCAL_4_ANA,Analog,431.25000,431.25000,Low,12.5KHz,Group Comms Scan,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
+6,SHOUT_2_ANA,Analog,147.75000,147.75000,High,12.5KHz,Group Comms Scan,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
+7,NOAA Primary,Analog,162.40000,162.40000,Low,12.5KHz,None,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
+8,NOAA Backup,Analog,162.45000,162.45000,Low,12.5KHz,None,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
+9,K3PZN sksvl,Analog,147.28500,147.88500,High,25KHz,VHF Repeaters,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,156.7,156.7,None,Carrier/CTC,None,OFF,0,0
+10,KC3UJ clmbia,Analog,147.13500,147.73500,High,25KHz,VHF Repeaters,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,156.7,156.7,None,Carrier/CTC,None,OFF,0,0
+11,N3EZD elctcty,Analog,449.52500,444.52500,High,25KHz,VHF Repeaters,Always,None,1,Off,0,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,100.0,100.0,None,Carrier/CTC,None,OFF,0,0
+12,BWI Tower,Analog,119.40000,119.40000,Low,12.5KHz,Airband,Allow TX,None,1,Off,1,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
+13,BWI Approach,Analog,125.52500,125.52500,Low,12.5KHz,Airband,Allow TX,None,1,Off,1,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
+14,Balt. City Heli,Analog,123.02500,125.52500,Low,12.5KHz,Airband,Allow TX,None,1,Off,1,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
+15,Air VHF Guard,Analog,121.50000,121.50000,Low,12.5KHz,Airband,Allow TX,None,1,Off,1,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
+16,Marine 16,Analog,156.80000,156.80000,Low,12.5KHz,Marine,Allow TX,None,1,Off,1,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
+17,Marine 13,Analog,156.65000,156.65000,Low,12.5KHz,Marine,Allow TX,None,1,Off,1,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0
+18,Marine 22A,Analog,157.10000,157.10000,Low,12.5KHz,Marine,Allow TX,None,1,Off,1,0,0,0,0,0,0,0,0,BM Worldwide  1 ,None,0,Slot 1,0,None,1,0,0,0,DMR_ID,None,None,None,Carrier/CTC,None,OFF,0,0

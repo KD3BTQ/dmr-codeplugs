@@ -1,8 +1,6 @@
 No.,Zone Name,Channel Members
-1,Group Comms,ALPHA|BRAVO|CHARLIE|DELTA|ECHO_1
+1,Group Comms,SHOUT_1|LOCAL_1|LOCAL_2|LOCAL_3|LOCAL_4_ANA|SHOUT_2_ANA
 2,Weather,NOAA Primary|NOAA Backup
-3,VHF Repeaters,K4KLH|K4MRA VHF|K4MRA UHF|N4YSA VHF|N4YSA UHF|WD4ITN
-4,K4JK,Local|DelMarVa1|TAC 310|DM WW
-5,Winlink,N4QD-10|K8APD-10
-6,Airband,BWI Tower|BWI Approach|Balt. City Heli|Air VHF Guard|SHD AWOS|SHD CTAF|8W2 AWOS|8W2 CTAF
-7,Marine,Marine 16|Marine 13|Marine 22A
+3,VHF Repeaters,K3PZN sksvl|KC3UJ clmbia|N3EZD elctcty
+4,Airband,BWI Tower|BWI Approach|Balt. City Heli|Air VHF Guard
+5,Marine,Marine 16|Marine 13|Marine 22A
